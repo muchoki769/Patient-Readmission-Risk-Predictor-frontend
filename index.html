@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Patient Readmission Risk Predictor</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="./styles.css" rel="stylesheet">
+
+    <style>
+        .risk-low { background-color: #dcfce7; color: #166534; }
+        .risk-medium { background-color: #fef9c3; color: #854d0e; }
+        .risk-high { background-color: #fee2e2; color: #991b1b; }
+    </style>
+</head>
+<body class="bg-gray-50 min-h-screen">
+    <div class="container mx-auto px-4 py-8">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h1 class="text-4xl font-bold text-gray-800 mb-2">
+                Patient Readmission Risk Predictor
+            </h1>
+            <p class="text-lg text-gray-600">
+                AI-powered logistic regression model to predict 30-day readmission risk
+            </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <!-- Input Form -->
+            <div class="bg-white rounded-lg shadow-lg p-6">
+                <h2 class="text-2xl font-semibold text-gray-800 mb-6">
+                    Patient Information
+                </h2>
+                
+                <form id="predictionForm" class="space-y-4">
+                    <!-- Demographic Features -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">
+                                Age
+                            </label>
+                            <input type="number" id="age" name="age" 
+                                   class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                   min="18" max="95" value="65" required>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">
+                                Length of Stay (days)
+                            </label>
+                            <input type="number" id="length_of_stay" name="length_of_stay"
+                                   class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                   min="1" max="30" value="5" required>
+                        </div>
+                    </div>
+
+                    <!-- Medical History -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">
+                                Previous Admissions (last year)
+                            </label>
+                            <input type="number" id="num_previous_admissions" name="num_previous_admissions"
+                                   class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                   min="0" max="10" value="2" required>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">
+                                Comorbidity Score
+                            </label>
+                            <input type="number" id="comorbidity_score" name="comorbidity_score"
+                                   class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                   min="0" max="8" value="3" required>
+                        </div>
+                    </div>
+
+                    <!-- Clinical Features -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">
+                                Chronic Conditions
+                            </label>
+                            <input type="number" id="chronic_conditions" name="chronic_conditions"
+                                   class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                   min="0" max="5" value="2" required>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">
+                                Medication Count
+                            </label>
+                            <input type="number" id="medication_count" name="medication_count"
+                                   class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                   min="1" max="15" value="6" required>
+                        </div>
+                    </div>
+
+                    <!-- Additional Features -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">
+                                Emergency Admission
+                            </label>
+                            <select id="emergency_admission" name="emergency_admission"
+                                    class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500">
+                                <option value="0">No</option>
+                                <option value="1">Yes</option>
+                            </select>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">
+                                Lab Result 1
+                            </label>
+                            <input type="number" id="lab_result_1" name="lab_result_1" step="0.01"
+                                   class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                   value="0.5" required>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-1">
+                                Lab Result 2
+                            </label>
+                            <input type="number" id="lab_result_2" name="lab_result_2" step="0.01"
+                                   class="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
+                                   value="-0.2" required>
+                        </div>
+                    </div>
+
+                    <button type="submit" 
+                            class="w-full bg-blue-600 text-white py-3 px-4 rounded-md hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition duration-200 flex items-center justify-center">
+                        <span id="submitText">Predict Readmission Risk</span>
+                        <div id="loadingSpinner" class="hidden ml-2">
+                            <div class="animate-spin rounded-full h-4 w-4 border-b-2 border-white"></div>
+                        </div>
+                    </button>
+                </form>
+            </div>
+
+            <!-- Results Panel -->
+            <div class="bg-white rounded-lg shadow-lg p-6">
+                <h2 class="text-2xl font-semibold text-gray-800 mb-6">
+                    Prediction Results
+                </h2>
+                
+                <div id="results" class="space-y-6">
+                    <div class="text-center py-12 text-gray-500">
+                        Submit patient information to see prediction results
+                    </div>
+                </div>
+
+                <!-- Model Interpretation -->
+                <div id="interpretation" class="mt-8 p-4 bg-blue-50 rounded-lg hidden">
+                    <h3 class="text-lg font-semibold text-blue-800 mb-3">
+                        Model Interpretation
+                    </h3>
+                    <div id="interpretationContent" class="text-sm text-blue-700 whitespace-pre-line"></div>
+                </div>
+
+                <!-- Feature Contributions Chart -->
+                <div class="mt-8">
+                    <canvas id="contributionsChart" width="400" height="300"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- Connection Status -->
+        <div id="connectionStatus" class="mt-4 p-4 bg-yellow-50 border border-yellow-200 rounded-lg hidden">
+            <div class="flex items-center">
+                <div class="animate-pulse rounded-full h-3 w-3 bg-yellow-500 mr-2"></div>
+                <span class="text-yellow-800" id="statusMessage">Checking backend connection...</span>
+            </div>
+        </div>
+
+        <!-- Model Info -->
+        <div class="mt-8 bg-white rounded-lg shadow-lg p-6">
+            <h2 class="text-2xl font-semibold text-gray-800 mb-4">
+                About the Model
+            </h2>
+            <div class="prose max-w-none">
+                <p class="text-gray-700">
+                    This system uses a <strong>Logistic Regression</strong> model to predict patient readmission risk. 
+                    The model was chosen for its interpretability, allowing healthcare professionals to understand 
+                    exactly which factors contribute to each prediction.
+                </p>
+                <ul class="list-disc list-inside text-gray-700 mt-2">
+                    <li><strong>Interpretable:</strong> See exactly how each feature affects the prediction</li>
+                    <li><strong>Transparent:</strong> Full visibility into model coefficients and contributions</li>
+                    <li><strong>Clinical Trust:</strong> Builds confidence through explainable predictions</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <script src="index.js"></script>
+</body>
+</html>
